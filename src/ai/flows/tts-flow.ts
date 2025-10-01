@@ -9,11 +9,11 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { googleAI } from '@genkit-ai/googleai';
 import wav from 'wav';
 
-export const GenerateSpeechInputSchema = z.object({
+const GenerateSpeechInputSchema = z.object({
   text: z.string().max(4000).describe('The text to be converted to speech.'),
   voice: z.string().describe('The ID of the cloned voice to use.'),
   stability: z.number().min(0).max(1).describe('Controls the emotional range. Lower is more expressive.'),
@@ -23,7 +23,7 @@ export const GenerateSpeechInputSchema = z.object({
 });
 export type GenerateSpeechInput = z.infer<typeof GenerateSpeechInputSchema>;
 
-export const GenerateSpeechOutputSchema = z.object({
+const GenerateSpeechOutputSchema = z.object({
   media: z.string().describe("A data URI of the generated audio in WAV format. Format: 'data:audio/wav;base64,<encoded_data>'"),
 });
 export type GenerateSpeechOutput = z.infer<typeof GenerateSpeechOutputSchema>;
