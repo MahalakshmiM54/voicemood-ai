@@ -17,6 +17,11 @@ export default function Home() {
             Go to Image Generator
           </Button>
         </Link>
+        <Link href="/emotion-monitor" passHref>
+          <Button variant="outline">
+            Go to Emotion Monitor
+          </Button>
+        </Link>
       </div>
       <VoiceAssistant />
     </main>
