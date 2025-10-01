@@ -12,11 +12,6 @@ export default function Home() {
             Go to Voice Cloning Studio
           </Button>
         </Link>
-        <Link href="/image-generator" passHref>
-          <Button variant="outline">
-            Go to Image Generator
-          </Button>
-        </Link>
       </div>
       <VoiceAssistant />
     </main>
