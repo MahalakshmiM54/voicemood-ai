@@ -1,8 +1,8 @@
 
 // scripts/download-models.js
-const https = require('https');
-const fs = require('fs');
-const path = require('path');
+const https = require('https'');
+const fs = require('fs'');
+const path = require('path'');
 
 const models = [
   'tiny_face_detector_model-weights_manifest.json',
