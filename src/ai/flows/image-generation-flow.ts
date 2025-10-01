@@ -36,8 +36,11 @@ const generateImageFlow = ai.defineFlow(
   async (input) => {
     try {
         const { media } = await ai.generate({
-            model: googleAI.model('imagen-4.0-fast-generate-001'),
-            prompt: input.prompt,
+            model: googleAI.model('gemini-2.5-flash-image-preview'),
+            prompt: [{ text: input.prompt }],
+            config: {
+              responseModalities: ['TEXT', 'IMAGE'],
+            },
         });
 
         if (!media || !media.url) {
