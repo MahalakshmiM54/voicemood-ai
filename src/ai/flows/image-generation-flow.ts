@@ -49,7 +49,7 @@ const generateImageFlow = ai.defineFlow(
             prompt: input.prompt,
         };
 
-    } catch (error: any) => {
+    } catch (error: any) {
         console.error('Error during image generation:', error);
         // Re-throwing the error to be caught by the action and displayed to the user.
         throw new Error(error.message || 'Image generation failed. Please check the logs for details.');
