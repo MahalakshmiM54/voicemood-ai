@@ -36,8 +36,8 @@ const generateImageFlow = ai.defineFlow(
   async (input) => {
     try {
         const { media } = await ai.generate({
-            model: googleAI.model('gemini-2.5-flash'),
-            prompt: `Generate an image of: ${input.prompt}`,
+            model: googleAI.model('imagen-4.0-fast-generate-001'),
+            prompt: input.prompt,
         });
 
         if (!media || !media.url) {
@@ -49,7 +49,7 @@ const generateImageFlow = ai.defineFlow(
             prompt: input.prompt,
         };
 
-    } catch (error: any) {
+    } catch (error: any) => {
         console.error('Error during image generation:', error);
         // Re-throwing the error to be caught by the action and displayed to the user.
         throw new Error(error.message || 'Image generation failed. Please check the logs for details.');
