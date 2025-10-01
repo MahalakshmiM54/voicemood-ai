@@ -1,5 +1,4 @@
 // src/services/weather.ts
-'use server';
 
 /**
  * @fileOverview A service for providing weather information.
