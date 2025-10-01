@@ -185,9 +185,9 @@ export default function VerbalTwinStudio() {
       <audio ref={audioRef} />
       <div className="max-w-4xl mx-auto">
         <header className="mb-8">
-          <Link href="/" className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
+          <Link href="/voice-cloning" className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
             <ChevronLeft className="w-4 h-4 mr-1" />
-            Back to Dashboard
+            Back to Voice Cloning
           </Link>
           <h1 className="text-4xl font-bold font-headline text-primary">Verbal Twin Studio</h1>
           <p className="text-muted-foreground mt-2">
@@ -248,7 +248,7 @@ export default function VerbalTwinStudio() {
                       <SelectItem value="CLONE_XYZ123ABC_CUSTOM">CLONE_XYZ123ABC_CUSTOM</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Link href="/" className="text-sm text-primary hover:underline">Manage Voices</Link>
+                  <Link href="/voice-cloning" className="text-sm text-primary hover:underline">Manage Voices</Link>
                 </div>
               </div>
             </CardContent>
