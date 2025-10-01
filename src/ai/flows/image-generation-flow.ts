@@ -49,15 +49,18 @@ const generateImageFlow = ai.defineFlow(
 
     for (let i = 0; i < numImages; i++) {
         try {
-            const result = await ai.generate({
+            const { media } = await ai.generate({
                 model: googleAI.model('imagen-4.0-fast-generate-001'),
                 prompt: fullPrompt,
-                negativePrompt: input.negativePrompt,
+                config: {
+                    negativePrompt: input.negativePrompt,
+                    aspectRatio: input.aspectRatio,
+                }
             });
     
-            if (result.media) {
+            if (media) {
                 generatedImages.push({
-                    url: result.media.url,
+                    url: media.url,
                     prompt: input.prompt, // Return original user prompt
                 });
             } else {
@@ -65,6 +68,8 @@ const generateImageFlow = ai.defineFlow(
             }
         } catch (error) {
             console.error(`Error during image generation for image ${i+1}:`, error);
+            // If one image fails, we can decide to either continue or fail the whole flow.
+            // For now, we'll log the error and continue, so the user might still get some images.
         }
     }
     
