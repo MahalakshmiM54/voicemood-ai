@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
-import { ChevronLeft, Loader2, Play, StopCircle, VideoOff, AlertTriangle, Smile, Meh, Frown, Angry, Surprise, Annoyed, ShieldAlert, Sun } from 'lucide-react';
+import { ChevronLeft, Loader2, Play, StopCircle, VideoOff, AlertTriangle, Smile, Meh, Frown, Angry, CircleHelp, CircleSlash2, ShieldAlert, Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 
@@ -40,8 +40,8 @@ const emotionConfig: { [key in Emotion]: { emoji: string; color: string; icon: R
   happy: { emoji: '😄', color: 'rgb(52, 211, 153)', icon: <Smile/> },
   sad: { emoji: '😢', color: 'rgb(59, 130, 246)', icon: <Frown/> },
   angry: { emoji: '😠', color: 'rgb(239, 68, 68)', icon: <Angry/> },
-  surprised: { emoji: '😮', color: 'rgb(251, 191, 36)', icon: <Surprise/> },
-  disgusted: { emoji: '🤢', color: 'rgb(132, 204, 22)', icon: <Annoyed/> },
+  surprised: { emoji: '😮', color: 'rgb(251, 191, 36)', icon: <CircleHelp/> },
+  disgusted: { emoji: '🤢', color: 'rgb(132, 204, 22)', icon: <CircleSlash2/> },
   fearful: { emoji: '😨', color: 'rgb(168, 85, 247)', icon: <ShieldAlert/> },
   neutral: { emoji: '😐', color: 'rgb(156, 163, 175)', icon: <Meh/> },
 };
