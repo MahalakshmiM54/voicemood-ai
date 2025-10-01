@@ -51,8 +51,10 @@ const generateImageFlow = ai.defineFlow(
         } else {
             throw new Error('Image generation call returned no media.');
         }
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error during image generation:', error);
+        // Re-throwing the error to be caught by the action and displayed to the user.
+        // It could have more details in a real scenario.
         throw new Error('Image generation failed. Please check the logs for details.');
     }
   }
