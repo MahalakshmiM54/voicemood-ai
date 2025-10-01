@@ -26,7 +26,6 @@ import { useToast } from '@/hooks/use-toast';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import { ChevronLeft, Loader2, Play, StopCircle, VideoOff, AlertTriangle, Smile, Meh, Frown, Angry, CircleHelp, CircleSlash2, ShieldAlert, Sun } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 
 type Emotion = 'neutral' | 'happy' | 'sad' | 'angry' | 'fearful' | 'disgusted' | 'surprised';
