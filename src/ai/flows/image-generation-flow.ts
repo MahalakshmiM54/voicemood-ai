@@ -52,10 +52,6 @@ const generateImageFlow = ai.defineFlow(
             const result = await ai.generate({
                 model: googleAI.model('imagen-4.0-fast-generate-001'),
                 prompt: fullPrompt,
-                config: {
-                    // Imagen's `generate` doesn't use `config` for negative prompt or aspect ratio.
-                    // These are often included directly in the prompt string for some models.
-                },
                 negativePrompt: input.negativePrompt,
             });
     
@@ -69,8 +65,6 @@ const generateImageFlow = ai.defineFlow(
             }
         } catch (error) {
             console.error(`Error during image generation for image ${i+1}:`, error);
-            // Decide if one error should stop the whole process, or just skip this image.
-            // Here, we'll just log and continue.
         }
     }
     
