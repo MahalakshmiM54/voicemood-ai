@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
-import { Bot, Loader2, Mic, User, Volume2, X } from 'lucide-react';
+import { Bot, Loader2, Mic, Send, User, Volume2, X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { getAIResponse, type Message } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Input } from './ui/input';
 
 type Status = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error';
 
@@ -21,9 +22,11 @@ export function VoiceAssistant() {
   const [status, setStatus] = useState<Status>('idle');
   const [messages, setMessages] = useState<Message[]>([]);
   const [transcript, setTranscript] = useState('');
+  const [textInput, setTextInput] = useState('');
   const recognitionRef = useRef<any | null>(null);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -34,6 +37,12 @@ export function VoiceAssistant() {
   useEffect(() => {
     scrollToBottom();
   }, [messages, transcript]);
+
+  useEffect(() => {
+    if (status === 'idle') {
+      inputRef.current?.focus();
+    }
+  }, [status]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -86,7 +95,6 @@ export function VoiceAssistant() {
     };
 
     try {
-      // Ensure microphone permission is granted before starting
       await navigator.mediaDevices.getUserMedia({ audio: true });
       recognitionRef.current.start();
       setStatus('listening');
@@ -99,6 +107,24 @@ export function VoiceAssistant() {
       });
       setStatus('error');
     }
+  };
+
+  const handleTextSubmit = async (e?: React.FormEvent<HTMLFormElement>) => {
+    if (e) e.preventDefault();
+    if (!textInput.trim() || status !== 'idle') return;
+
+    const userMessage: Message = { role: 'user', content: textInput };
+    setMessages(prev => [...prev, userMessage]);
+    setTextInput('');
+    setStatus('thinking');
+    
+    getAIResponse([...messages, userMessage]).then((aiResponse) => {
+      speak(aiResponse);
+    }).catch(err => {
+      console.error("Error getting AI response", err);
+      toast({ variant: 'destructive', title: 'AI Error', description: 'Failed to get a response.' });
+      setStatus('error');
+    });
   };
 
   const speak = (text: string) => {
@@ -138,15 +164,17 @@ export function VoiceAssistant() {
   };
   
   useEffect(() => {
-    if (status === 'thinking') {
+    if (status === 'thinking' && transcript) {
       if (!transcript.trim()) {
         setStatus('idle');
+        setTranscript('');
         return;
       }
 
       const userMessage: Message = { role: 'user', content: transcript };
       const newMessages = [...messages, userMessage];
       setMessages(newMessages);
+      setTranscript('');
 
       getAIResponse(newMessages).then((aiResponse) => {
         speak(aiResponse);
@@ -158,7 +186,7 @@ export function VoiceAssistant() {
     } else if (status === 'error') {
       setTimeout(() => setStatus('idle'), 2000);
     }
-  }, [status]);
+  }, [status, transcript]);
 
   const stopInteraction = () => {
     if (recognitionRef.current) {
@@ -170,20 +198,13 @@ export function VoiceAssistant() {
   };
 
   const renderStatusIndicator = () => {
-    const commonClasses = "text-sm font-medium h-5 transition-opacity duration-300";
+    const commonClasses = "text-sm font-medium h-5 transition-opacity duration-300 mb-2";
     if (status === 'listening') return <p className={commonClasses}>Listening...</p>;
     if (status === 'thinking') return <p className={commonClasses}>Thinking...</p>;
     if (status === 'speaking') return <p className={commonClasses}>Speaking...</p>;
     if (status === 'error') return <p className={cn(commonClasses, "text-destructive")}>Error. Please try again.</p>;
-    return <p className={cn(commonClasses, "text-muted-foreground")}>Ask me anything</p>;
+    return <p className={cn(commonClasses, "text-muted-foreground")}>Ask me anything or type below</p>;
   };
-
-  const renderMicButtonIcon = () => {
-    if (status === 'listening') return <Mic className="size-8 text-white animate-pulse-slow" />;
-    if (status === 'thinking') return <Loader2 className="size-8 text-white animate-spin" />;
-    if (status === 'speaking') return <Volume2 className="size-8 text-white" />;
-    return <Mic className="size-8 text-white" />;
-  }
 
   return (
     <div className="flex flex-col items-center justify-center w-full min-h-screen bg-background text-foreground p-4">
@@ -199,7 +220,7 @@ export function VoiceAssistant() {
               {messages.length === 0 && !transcript && (
                 <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground pt-12">
                   <Bot className="size-12 mb-4 opacity-50" />
-                  <p>I am Verity, your personal oracle. <br/> Press the microphone to begin.</p>
+                  <p>I am Verity, your personal oracle. <br/> Press the microphone or type a message to begin.</p>
                 </div>
               )}
               {messages.map((msg, index) => (
@@ -235,21 +256,42 @@ export function VoiceAssistant() {
           <footer className="p-6 border-t bg-background/50 flex flex-col items-center justify-center space-y-4">
               {renderStatusIndicator()}
               <div className="relative flex items-center justify-center w-full">
-                <Button 
-                  onClick={handleListen}
-                  size="icon" 
-                  className="size-20 rounded-full shadow-lg bg-primary hover:bg-primary/90 transition-all duration-300 transform active:scale-95 disabled:bg-primary/50"
-                  aria-label={status === 'listening' ? 'Stop listening' : 'Start listening'}
-                  disabled={status === 'thinking' || status === 'speaking' || status === 'error'}
-                >
-                  {renderMicButtonIcon()}
-                </Button>
+                <form onSubmit={handleTextSubmit} className="flex gap-2 w-full max-w-md">
+                   <Input 
+                    ref={inputRef}
+                    value={textInput}
+                    onChange={(e) => setTextInput(e.target.value)}
+                    placeholder="Type your message..."
+                    className="flex-1"
+                    disabled={status !== 'idle'}
+                  />
+                  <Button 
+                    type="button"
+                    onClick={handleListen}
+                    size="icon" 
+                    className="rounded-full shadow-lg bg-primary hover:bg-primary/90 transition-all duration-300 transform active:scale-95 disabled:bg-primary/50"
+                    aria-label={status === 'listening' ? 'Stop listening' : 'Start listening'}
+                    disabled={status !== 'idle' && status !== 'listening'}
+                  >
+                    {status === 'listening' ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-5" />}
+                  </Button>
+                   <Button 
+                    type="submit"
+                    size="icon" 
+                    className="rounded-full shadow-lg bg-primary hover:bg-primary/90 transition-all duration-300 transform active:scale-95 disabled:bg-primary/50"
+                    aria-label="Send message"
+                    disabled={status !== 'idle' || !textInput.trim()}
+                  >
+                    <Send className="size-5" />
+                  </Button>
+                </form>
+
                 {(status === 'listening' || status === 'speaking') && (
                     <Button 
                         onClick={stopInteraction}
                         variant="ghost"
                         size="icon"
-                        className="absolute right-0 md:right-10 top-1/2 -translate-y-1/2 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        className="absolute right-0 -top-10 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         aria-label="Stop interaction"
                     >
                         <X className="size-6" />
