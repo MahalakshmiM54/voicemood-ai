@@ -41,7 +41,7 @@ import {
   X,
   Sparkles,
   Palette,
-  AspectRatio,
+  Crop,
   Minus,
   Plus
 } from 'lucide-react';
@@ -197,7 +197,7 @@ export default function VisualCanvasPage() {
                     </Select>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="aspect-ratio" className="flex items-center gap-2"><AspectRatio/>Aspect Ratio</Label>
+                    <Label htmlFor="aspect-ratio" className="flex items-center gap-2"><Crop/>Aspect Ratio</Label>
                      <Select value={aspectRatio} onValueChange={setAspectRatio}>
                       <SelectTrigger id="aspect-ratio">
                         <SelectValue placeholder="Select aspect ratio" />
