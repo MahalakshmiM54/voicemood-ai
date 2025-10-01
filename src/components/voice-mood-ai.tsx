@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Bot, Loader2, Mic, Send, User, X, BarChart2, MessageSquare } from 'lucide-react';
+import { Bot, Loader2, Mic, Send, User, X, BarChart2, MessageSquare, Volume2, Play } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -36,6 +37,7 @@ export function VoiceMoodAI() {
   const [view, setView] = useState<View>('chat');
   
   const recognitionRef = useRef<any | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -58,6 +60,13 @@ export function VoiceMoodAI() {
       inputRef.current?.focus();
     }
   }, [status]);
+  
+  const playAudio = (audioUrl: string) => {
+    if (audioRef.current && audioUrl) {
+        audioRef.current.src = audioUrl;
+        audioRef.current.play().catch(e => console.error("Audio playback failed:", e));
+    }
+  };
 
   const processMessage = async (content: string) => {
     if (!content.trim() || status !== 'idle') return;
@@ -74,6 +83,10 @@ export function VoiceMoodAI() {
         const assistantMessage: Message = { role: 'assistant', content: result.response };
         
         setMessages(prev => [...prev.slice(0, -1), finalUserMessage, assistantMessage]);
+        
+        if (result.audioUrl) {
+            playAudio(result.audioUrl);
+        }
 
     } catch (err) {
       console.error("Error getting AI response", err);
@@ -147,6 +160,9 @@ export function VoiceMoodAI() {
     if (recognitionRef.current && status === 'listening') {
       recognitionRef.current.abort();
     }
+    if (audioRef.current) {
+        audioRef.current.pause();
+    }
     setStatus('idle');
   };
 
@@ -181,11 +197,12 @@ export function VoiceMoodAI() {
 
   return (
     <div className="flex flex-col items-center justify-center w-full min-h-screen bg-background text-foreground p-4">
+        <audio ref={audioRef} />
         <Card className="w-full max-w-2xl shadow-2xl rounded-2xl overflow-hidden bg-card">
             <CardHeader className="flex flex-row items-center justify-between border-b p-4">
                 <div className="text-left">
-                    <CardTitle className="text-2xl font-bold font-headline text-primary">Voice Mood AI</CardTitle>
-                    <CardDescription className="mt-1">Chat with me and I'll analyze your mood.</CardDescription>
+                    <CardTitle className="text-2xl font-bold font-headline text-primary">Verity Voice</CardTitle>
+                    <CardDescription className="mt-1">Your General Knowledge Oracle</CardDescription>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => setView(v => v === 'chat' ? 'dashboard' : 'chat')}>
                     {view === 'chat' ? <BarChart2 className="mr-2 h-4 w-4" /> : <MessageSquare className="mr-2 h-4 w-4" />}
@@ -275,7 +292,7 @@ export function VoiceMoodAI() {
                             </Button>
                             </form>
 
-                            {status === 'listening' && (
+                            {status !== 'idle' && (
                                 <Button 
                                     onClick={stopInteraction}
                                     variant="ghost"
