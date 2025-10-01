@@ -48,30 +48,28 @@ const generateImageFlow = ai.defineFlow(
     }
 
     const numImages = input.numberOfImages || 1;
+    const generatedImages: { url: string; prompt: string }[] = [];
 
-    const generationPromises = Array.from({ length: numImages }).map(() => 
-      ai.generate({
-        model: googleAI.model('imagen-4.0-fast-generate-001'),
-        prompt: fullPrompt,
-        config: {
-          // The config for Imagen doesn't directly support aspectRatio.
-          // It's often influenced by the prompt or requires a different model/API version.
-        },
-      })
-    );
-    
-    const results = await Promise.all(generationPromises);
+    for (let i = 0; i < numImages; i++) {
+        const result = await ai.generate({
+            model: googleAI.model('imagen-4.0-fast-generate-001'),
+            prompt: fullPrompt,
+            config: {
+            // The config for Imagen doesn't directly support aspectRatio.
+            // It's often influenced by the prompt or requires a different model/API version.
+            },
+        });
 
-    const generatedImages = results.map(result => {
-      if (!result.media) {
-        console.warn('An image generation call failed to return media.');
-        return null; 
-      }
-      return {
-        url: result.media.url,
-        prompt: input.prompt,
-      };
-    }).filter((img): img is { url: string; prompt: string } => img !== null);
+        if (!result.media) {
+            console.warn(`An image generation call failed to return media for prompt: ${fullPrompt}`);
+            continue;
+        }
+
+        generatedImages.push({
+            url: result.media.url,
+            prompt: input.prompt,
+        });
+    }
     
     if (generatedImages.length === 0) {
       throw new Error('Image generation failed for all requested images.');
