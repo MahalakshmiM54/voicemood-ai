@@ -2,7 +2,8 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Bot, Loader2, Mic, Send, User, X, BarChart2, MessageSquare, Volume2, Play } from 'lucide-react';
+import Link from 'next/link';
+import { Bot, Loader2, Mic, Send, User, X, BarChart2, MessageSquare, Volume2, Play, Mic2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -204,10 +205,17 @@ export function VoiceMoodAI() {
                     <CardTitle className="text-2xl font-bold font-headline text-primary">Verity Voice</CardTitle>
                     <CardDescription className="mt-1">Your General Knowledge Oracle</CardDescription>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => setView(v => v === 'chat' ? 'dashboard' : 'chat')}>
-                    {view === 'chat' ? <BarChart2 className="mr-2 h-4 w-4" /> : <MessageSquare className="mr-2 h-4 w-4" />}
-                    {view === 'chat' ? 'Dashboard' : 'Chat'}
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="/voice-cloning">
+                        <Mic2 className="mr-2 h-4 w-4" /> Voice Cloning
+                      </Link>
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setView(v => v === 'chat' ? 'dashboard' : 'chat')}>
+                        {view === 'chat' ? <BarChart2 className="mr-2 h-4 w-4" /> : <MessageSquare className="mr-2 h-4 w-4" />}
+                        {view === 'chat' ? 'Dashboard' : 'Chat'}
+                    </Button>
+                </div>
             </CardHeader>
             <CardContent className="p-0">
                 {view === 'chat' ? (
