@@ -25,7 +25,9 @@ import {
   Wand2,
   X,
   Sparkles,
+  AlertTriangle,
 } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type GeneratedImage = {
   id: string;
@@ -44,9 +46,10 @@ export default function VisualCanvasPage() {
   
   const PROMPT_CHARACTER_LIMIT = 500;
   const MIN_PROMPT_LENGTH = 10;
+  const IS_FEATURE_DISABLED = true;
 
   const handleGenerate = async () => {
-    if (prompt.length < MIN_PROMPT_LENGTH) return;
+    if (prompt.length < MIN_PROMPT_LENGTH || IS_FEATURE_DISABLED) return;
     setIsGenerating(true);
     setActiveImage(null);
 
@@ -108,6 +111,15 @@ export default function VisualCanvasPage() {
         </header>
 
         <main className="space-y-8">
+          {IS_FEATURE_DISABLED && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Service Unavailable</AlertTitle>
+              <AlertDescription>
+                The Image Generation API is currently unavailable. This feature requires the project to be configured with a billed Google Cloud account. Please enable billing in your Google Cloud project to use this feature.
+              </AlertDescription>
+            </Alert>
+          )}
           <Card>
             <CardHeader>
               <CardTitle>Prompt-to-Image Generator</CardTitle>
@@ -121,6 +133,7 @@ export default function VisualCanvasPage() {
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   maxLength={PROMPT_CHARACTER_LIMIT}
+                  disabled={IS_FEATURE_DISABLED}
                 />
                 <div className="absolute bottom-3 right-3 text-xs text-muted-foreground">
                   {prompt.length} / {PROMPT_CHARACTER_LIMIT}
@@ -131,6 +144,7 @@ export default function VisualCanvasPage() {
                     size="icon"
                     className="absolute top-2 right-2 h-7 w-7"
                     onClick={() => setPrompt('')}
+                    disabled={IS_FEATURE_DISABLED}
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -141,7 +155,7 @@ export default function VisualCanvasPage() {
                <Button
                 size="lg"
                 onClick={handleGenerate}
-                disabled={isGenerating || prompt.length < MIN_PROMPT_LENGTH}
+                disabled={isGenerating || prompt.length < MIN_PROMPT_LENGTH || IS_FEATURE_DISABLED}
               >
                 {isGenerating ? (
                   <>
