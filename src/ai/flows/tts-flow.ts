@@ -1,4 +1,3 @@
-// src/ai/flows/tts-flow.ts
 'use server';
 /**
  * @fileOverview A flow for generating speech from text using a cloned voice.
@@ -10,7 +9,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { googleAI } from '@genkit-ai/googleai';
+import { googleAI } from '@genkit-ai/google-genai';
 import wav from 'wav';
 
 const GenerateSpeechInputSchema = z.object({
