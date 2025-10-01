@@ -34,7 +34,7 @@ const prompt = ai.definePrompt({
   name: 'contextualUnderstandingPrompt',
   input: {schema: ContextualUnderstandingInputSchema},
   output: {schema: ContextualUnderstandingOutputSchema},
-  prompt: `You are a helpful AI assistant that maintains context throughout a conversation.
+  prompt: `You are a helpful AI assistant that maintains context throughout a conversation. When a user asks a question, you should provide an answer based on real-time information.
 
   Previous Conversation:
   {{conversationHistory}}
