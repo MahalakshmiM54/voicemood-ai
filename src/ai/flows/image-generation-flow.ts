@@ -39,7 +39,14 @@ const generateImageFlow = ai.defineFlow(
     outputSchema: GenerateImageOutputSchema,
   },
   async (input) => {
-    const fullPrompt = `${input.prompt}${input.style ? `, in the style of ${input.style}` : ''}`;
+    let fullPrompt = input.prompt;
+    if (input.style) {
+      fullPrompt += `, in the style of ${input.style}`;
+    }
+    if (input.negativePrompt) {
+        fullPrompt += ` --no ${input.negativePrompt}`;
+    }
+
     const numImages = input.numberOfImages || 1;
 
     const generationPromises = Array.from({ length: numImages }).map(() => 
@@ -47,8 +54,8 @@ const generateImageFlow = ai.defineFlow(
         model: googleAI.model('imagen-4.0-fast-generate-001'),
         prompt: fullPrompt,
         config: {
-          // The config for Imagen doesn't directly support negative_prompt or aspectRatio in this way.
-          // These would typically be handled by refining the main prompt string itself.
+          // The config for Imagen doesn't directly support aspectRatio.
+          // It's often influenced by the prompt or requires a different model/API version.
         },
       })
     );
@@ -57,7 +64,6 @@ const generateImageFlow = ai.defineFlow(
 
     const generatedImages = results.map(result => {
       if (!result.media) {
-        // Handle cases where a specific generation might fail
         console.warn('An image generation call failed to return media.');
         return null; 
       }
