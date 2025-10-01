@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -58,15 +59,15 @@ export default function VisualCanvasPage() {
         throw new Error(result.error);
       }
 
-      const newImages: GeneratedImage[] = result.images.map((img, index) => ({
-        id: `img_${Date.now()}_${index}`,
-        url: img.url,
-        prompt: img.prompt,
+      const newImage: GeneratedImage = {
+        id: `img_${Date.now()}`,
+        url: result.imageUrl,
+        prompt: result.prompt,
         date: new Date().toLocaleString(),
-      }));
+      };
       
-      setGeneratedImages(prev => [...newImages, ...prev].slice(0, 10));
-      setActiveImage(newImages[0]);
+      setGeneratedImages(prev => [newImage, ...prev].slice(0, 10));
+      setActiveImage(newImage);
 
     } catch (error: any) {
       console.error('Generation failed:', error);
