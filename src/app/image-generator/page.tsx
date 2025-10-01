@@ -108,6 +108,16 @@ export default function VisualCanvasPage() {
     }
   };
 
+  const handleDeleteImage = (id: string) => {
+    setGeneratedImages(prev => {
+        const newImages = prev.filter(img => img.id !== id);
+        if (activeImage?.id === id) {
+            setActiveImage(newImages.length > 0 ? newImages[0] : null);
+        }
+        return newImages;
+    });
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
@@ -256,7 +266,7 @@ export default function VisualCanvasPage() {
                       </Button>
                       <Button variant="outline"><Share2 className="mr-2"/>Share</Button>
                       <Button variant="outline">Enhance Resolution</Button>
-                      <Button variant="outline">Use as App Background</Button>
+                      <Button variant="outline" onClick={() => handleDeleteImage(activeImage.id)}><Trash2 className="mr-2"/>Delete</Button>
                   </div>
                 )}
             </CardContent>

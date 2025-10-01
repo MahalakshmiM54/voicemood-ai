@@ -40,31 +40,39 @@ const generateImageFlow = ai.defineFlow(
   },
   async (input) => {
     const fullPrompt = `${input.prompt}${input.style ? `, in the style of ${input.style}` : ''}`;
-    
-    const { media } = await ai.generate({
-      model: googleAI.model('imagen-4.0-fast-generate-001'),
-      prompt: fullPrompt,
-      config: {
-        // The config object for Imagen doesn't directly map to these,
-        // so we are just passing the prompt.
-        // In a real scenario, you'd adapt the prompt or use a model that supports these parameters.
-      },
-      // Cast to any to satisfy the type checker for multiple images, though the model might only return one.
-      // In a real scenario, you'd loop or use a batch-supporting model.
-    } as any);
+    const numImages = input.numberOfImages || 1;
 
-    if (!media) {
-      throw new Error('Image generation failed to return media.');
-    }
+    const generationPromises = Array.from({ length: numImages }).map(() => 
+      ai.generate({
+        model: googleAI.model('imagen-4.0-fast-generate-001'),
+        prompt: fullPrompt,
+        config: {
+          // The config for Imagen doesn't directly support negative_prompt or aspectRatio in this way.
+          // These would typically be handled by refining the main prompt string itself.
+        },
+      })
+    );
     
-    // Assuming the model returns a single image, wrap it in an array
-    const images = Array.isArray(media) ? media : [media];
+    const results = await Promise.all(generationPromises);
+
+    const generatedImages = results.map(result => {
+      if (!result.media) {
+        // Handle cases where a specific generation might fail
+        console.warn('An image generation call failed to return media.');
+        return null; 
+      }
+      return {
+        url: result.media.url,
+        prompt: input.prompt,
+      };
+    }).filter((img): img is { url: string; prompt: string } => img !== null);
+    
+    if (generatedImages.length === 0) {
+      throw new Error('Image generation failed for all requested images.');
+    }
 
     return {
-      images: images.map(img => ({
-        url: img.url,
-        prompt: input.prompt,
-      })),
+      images: generatedImages,
     };
   }
 );
