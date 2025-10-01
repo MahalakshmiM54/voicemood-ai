@@ -339,7 +339,7 @@ export function VoiceMoodAI() {
         <Card className="w-full max-w-2xl shadow-2xl rounded-2xl overflow-hidden bg-card">
             <CardHeader className="flex flex-row items-center justify-between border-b p-4">
                 <div className="text-left">
-                    <CardTitle className="text-2xl font-bold font-headline text-primary">Verity Voice</CardTitle>
+                    <CardTitle className="text-2xl font-bold font-headline text-primary">VoiceMood AI</CardTitle>
                     <CardDescription className="mt-1">Your Command-Driven AI Assistant</CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
