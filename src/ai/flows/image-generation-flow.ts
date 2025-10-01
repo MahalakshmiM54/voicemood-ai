@@ -14,7 +14,7 @@ import {googleAI} from '@genkit-ai/google-genai';
 const GenerateImageInputSchema = z.object({
   prompt: z.string().describe('The text prompt to generate an image from.'),
   style: z.string().optional().describe('The style of the generated image.'),
-  aspectRatio: z.string().optional().describe('The aspect ratio of the generated image.'),
+  aspectRatio: z.enum(["1:1", "16:9", "9:16"]).optional().describe('The aspect ratio of the generated image.'),
   negativePrompt: z.string().optional().describe('Things to exclude from the image.'),
   numberOfImages: z.number().min(1).max(4).optional().describe('The number of images to generate.'),
 });
