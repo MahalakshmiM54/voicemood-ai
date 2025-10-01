@@ -43,36 +43,39 @@ const generateImageFlow = ai.defineFlow(
     if (input.style) {
       fullPrompt += `, in the style of ${input.style}`;
     }
-    if (input.negativePrompt) {
-        fullPrompt += ` --no ${input.negativePrompt}`;
-    }
 
     const numImages = input.numberOfImages || 1;
     const generatedImages: { url: string; prompt: string }[] = [];
 
     for (let i = 0; i < numImages; i++) {
-        const result = await ai.generate({
-            model: googleAI.model('imagen-4.0-fast-generate-001'),
-            prompt: fullPrompt,
-            config: {
-            // The config for Imagen doesn't directly support aspectRatio.
-            // It's often influenced by the prompt or requires a different model/API version.
-            },
-        });
-
-        if (!result.media) {
-            console.warn(`An image generation call failed to return media for prompt: ${fullPrompt}`);
-            continue;
+        try {
+            const result = await ai.generate({
+                model: googleAI.model('imagen-4.0-fast-generate-001'),
+                prompt: fullPrompt,
+                config: {
+                    // Imagen's `generate` doesn't use `config` for negative prompt or aspect ratio.
+                    // These are often included directly in the prompt string for some models.
+                },
+                negativePrompt: input.negativePrompt,
+            });
+    
+            if (result.media) {
+                generatedImages.push({
+                    url: result.media.url,
+                    prompt: input.prompt, // Return original user prompt
+                });
+            } else {
+                console.warn(`Image generation call ${i+1} returned no media for prompt: ${fullPrompt}`);
+            }
+        } catch (error) {
+            console.error(`Error during image generation for image ${i+1}:`, error);
+            // Decide if one error should stop the whole process, or just skip this image.
+            // Here, we'll just log and continue.
         }
-
-        generatedImages.push({
-            url: result.media.url,
-            prompt: input.prompt,
-        });
     }
     
     if (generatedImages.length === 0) {
-      throw new Error('Image generation failed for all requested images.');
+      throw new Error('Image generation failed for all requested images. Please check the logs for details.');
     }
 
     return {
