@@ -68,12 +68,12 @@ export default function VisualCanvasPage() {
       setGeneratedImages(prev => [...newImages, ...prev].slice(0, 10));
       setActiveImage(newImages[0]);
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Generation failed:', error);
       toast({
         variant: 'destructive',
         title: 'Image generation failed',
-        description: `Please try again. If the problem persists, contact support.`,
+        description: error.message || 'An unknown error occurred.',
       });
     } finally {
       setIsGenerating(false);
