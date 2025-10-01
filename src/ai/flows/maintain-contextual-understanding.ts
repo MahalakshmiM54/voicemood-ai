@@ -11,6 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getWeatherTool } from '@/services/weather';
 
 const ContextualUnderstandingInputSchema = z.object({
   userInput: z.string().describe('The user input to process.'),
@@ -34,7 +35,8 @@ const prompt = ai.definePrompt({
   name: 'contextualUnderstandingPrompt',
   input: {schema: ContextualUnderstandingInputSchema},
   output: {schema: ContextualUnderstandingOutputSchema},
-  prompt: `You are a helpful AI assistant that maintains context throughout a conversation. When a user asks a question, you should provide an answer based on real-time information.
+  tools: [getWeatherTool],
+  prompt: `You are a helpful AI assistant that maintains context throughout a conversation. When a user asks a question, you should provide an answer based on real-time information. If the user asks for weather information, use the provided tool to get the current weather conditions.
 
   Previous Conversation:
   {{conversationHistory}}
