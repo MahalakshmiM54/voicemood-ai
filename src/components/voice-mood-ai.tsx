@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Bot, Loader2, Mic, Send, User, X, Mic2 } from 'lucide-react';
+import { Bot, Loader2, Mic, Send, User, X, Mic2, BarChart2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -12,8 +12,10 @@ import { getAIResponse, type Message, type AIResponse } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Input } from './ui/input';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
 
 type Status = 'idle' | 'listening' | 'thinking';
+type View = 'chat' | 'dashboard';
 
 let SpeechRecognition: any = null;
 if (typeof window !== 'undefined') {
@@ -24,12 +26,24 @@ export function VoiceMoodAI() {
   const [status, setStatus] = useState<Status>('idle');
   const [messages, setMessages] = useState<Message[]>([]);
   const [textInput, setTextInput] = useState('');
+  const [view, setView] = useState<View>('chat');
   
   const recognitionRef = useRef<any | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const sentimentData = messages
+    .map(m => m.sentiment?.sentiment)
+    .filter((s): s is string => !!s && s !== 'Error')
+    .reduce((acc, sentiment) => {
+        acc[sentiment] = (acc[sentiment] || 0) + 1;
+        return acc;
+    }, {} as Record<string, number>);
+
+  const chartData = Object.entries(sentimentData).map(([name, total]) => ({ name, total }));
+
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -41,8 +55,10 @@ export function VoiceMoodAI() {
   };
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, status]);
+    if (view === 'chat') {
+        scrollToBottom();
+    }
+  }, [messages, status, view]);
 
   useEffect(() => {
     if (status === 'idle') {
@@ -61,14 +77,16 @@ export function VoiceMoodAI() {
     if (!content.trim() || status !== 'idle') return;
 
     const userMessage: Message = { role: 'user', content };
-    const newMessages = [...messages, userMessage];
-    setMessages(newMessages);
+    setMessages(prev => [...prev, userMessage]);
     setTextInput('');
     setStatus('thinking');
 
     try {
-        const result: AIResponse = await getAIResponse(newMessages);
+        const result: AIResponse = await getAIResponse([...messages, userMessage]);
         
+        // Update user message with sentiment
+        setMessages(prev => prev.map((msg, i) => i === prev.length - 1 ? { ...msg, sentiment: result.sentiment } : msg));
+
         if (result.response.action === 'open_url' && result.response.url) {
             window.open(result.response.url, '_blank');
             const assistantMessage: Message = { role: 'assistant', content: `Opening: ${result.response.url}` };
@@ -170,6 +188,10 @@ export function VoiceMoodAI() {
                     <CardDescription className="mt-1">Your Command-Driven AI Assistant</CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setView(v => v === 'chat' ? 'dashboard' : 'chat')}>
+                        <BarChart2 className="mr-2 h-4 w-4" />
+                        {view === 'chat' ? 'Dashboard' : 'Chat'}
+                    </Button>
                     <Button variant="outline" size="sm" asChild>
                       <Link href="/voice-cloning">
                         <Mic2 className="mr-2 h-4 w-4" /> Voice Cloning
@@ -178,6 +200,7 @@ export function VoiceMoodAI() {
                 </div>
             </CardHeader>
             <CardContent className="p-0">
+                {view === 'chat' ? (
                 <>
                 <ScrollArea className="h-[60vh]" ref={scrollAreaRef}>
                     <div className="p-6 space-y-6">
@@ -199,6 +222,9 @@ export function VoiceMoodAI() {
                             msg.role === 'user' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none'
                         )}>
                             {msg.content}
+                            {msg.role === 'user' && msg.sentiment && (
+                                <div className="text-xs opacity-70 mt-2">{msg.sentiment.sentiment} ({Math.round(msg.sentiment.confidence * 100)}%)</div>
+                            )}
                         </div>
                         {msg.role === 'user' && (
                             <Avatar className="size-9">
@@ -268,6 +294,26 @@ export function VoiceMoodAI() {
                     </div>
                 </footer>
                 </>
+                ) : (
+                    <div className="h-[calc(60vh+85px)] p-6">
+                        <h3 className="text-lg font-semibold mb-4 text-center">Conversation Sentiment</h3>
+                        {chartData.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="90%">
+                            <BarChart data={chartData}>
+                                <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                                <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                        ) : (
+                            <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
+                                <BarChart2 className="size-12 mb-4 opacity-50" />
+                                <p>No sentiment data yet.</p>
+                                <p className="text-sm">Start a conversation to see your analysis.</p>
+                            </div>
+                        )}
+                    </div>
+                )}
             </CardContent>
         </Card>
       <p className="text-xs text-muted-foreground mt-4">Powered by Genkit & Next.js</p>
