@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Bot, Loader2, Mic, Send, User, X, Mic2, BarChart2 } from 'lucide-react';
+import { Bot, Loader2, Mic, Send, User, X, Mic2, BarChart2, Link2, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -15,12 +15,21 @@ import { Input } from './ui/input';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
 
 type Status = 'idle' | 'listening' | 'thinking';
-type View = 'chat' | 'dashboard';
+type View = 'chat' | 'dashboard' | 'links';
 
 let SpeechRecognition: any = null;
 if (typeof window !== 'undefined') {
   SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 }
+
+const externalLinks = [
+    { name: 'YouTube', url: 'https://www.youtube.com', description: 'Video sharing platform.' },
+    { name: 'Google', url: 'https://www.google.com', description: 'The world\'s search engine.' },
+    { name: 'Netflix', url: 'https://www.netflix.com', description: 'Streaming service for movies & TV.' },
+    { name: 'Spotify', url: 'https://www.spotify.com', description: 'Digital music service.' },
+    { name: 'Instagram', url: 'https://www.instagram.com', description: 'Photo and video sharing.' },
+    { name: 'Twitter (X)', url: 'https://www.twitter.com', description: 'Social media and news.' },
+];
 
 export function VoiceMoodAI() {
   const [status, setStatus] = useState<Status>('idle');
@@ -178,29 +187,55 @@ export function VoiceMoodAI() {
     setStatus('idle');
   };
 
-  return (
-    <div className="flex flex-col items-center justify-center w-full min-h-screen bg-background text-foreground p-4">
-        <audio ref={audioRef} />
-        <Card className="w-full max-w-2xl shadow-2xl rounded-2xl overflow-hidden bg-card">
-            <CardHeader className="flex flex-row items-center justify-between border-b p-4">
-                <div className="text-left">
-                    <CardTitle className="text-2xl font-bold font-headline text-primary">Verity Voice</CardTitle>
-                    <CardDescription className="mt-1">Your Command-Driven AI Assistant</CardDescription>
+  const renderView = () => {
+    switch (view) {
+        case 'dashboard':
+            return (
+                <div className="h-[calc(60vh+85px)] p-6">
+                    <h3 className="text-lg font-semibold mb-4 text-center">Conversation Sentiment</h3>
+                    {chartData.length > 0 ? (
+                    <ResponsiveContainer width="100%" height="90%">
+                        <BarChart data={chartData}>
+                            <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                            <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                            <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                    </ResponsiveContainer>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
+                            <BarChart2 className="size-12 mb-4 opacity-50" />
+                            <p>No sentiment data yet.</p>
+                            <p className="text-sm">Start a conversation to see your analysis.</p>
+                        </div>
+                    )}
                 </div>
-                <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setView(v => v === 'chat' ? 'dashboard' : 'chat')}>
-                        <BarChart2 className="mr-2 h-4 w-4" />
-                        {view === 'chat' ? 'Dashboard' : 'Chat'}
-                    </Button>
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href="/voice-cloning">
-                        <Mic2 className="mr-2 h-4 w-4" /> Voice Cloning
-                      </Link>
-                    </Button>
+            );
+        case 'links':
+            return (
+                <div className="h-[calc(60vh+85px)] p-6">
+                    <h3 className="text-lg font-semibold mb-4 text-center">Link Directory</h3>
+                    <ScrollArea className="h-full">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {externalLinks.map((link) => (
+                                <a href={link.url} target="_blank" rel="noopener noreferrer" key={link.name} className="block">
+                                    <Card className="hover:bg-secondary hover:shadow-lg transition-all">
+                                        <CardHeader>
+                                            <CardTitle className="flex items-center justify-between">
+                                                {link.name}
+                                                <ExternalLink className="size-4 text-muted-foreground" />
+                                            </CardTitle>
+                                            <CardDescription>{link.description}</CardDescription>
+                                        </CardHeader>
+                                    </Card>
+                                </a>
+                            ))}
+                        </div>
+                    </ScrollArea>
                 </div>
-            </CardHeader>
-            <CardContent className="p-0">
-                {view === 'chat' ? (
+            );
+        case 'chat':
+        default:
+            return (
                 <>
                 <ScrollArea className="h-[60vh]" ref={scrollAreaRef}>
                     <div className="p-6 space-y-6">
@@ -294,26 +329,37 @@ export function VoiceMoodAI() {
                     </div>
                 </footer>
                 </>
-                ) : (
-                    <div className="h-[calc(60vh+85px)] p-6">
-                        <h3 className="text-lg font-semibold mb-4 text-center">Conversation Sentiment</h3>
-                        {chartData.length > 0 ? (
-                        <ResponsiveContainer width="100%" height="90%">
-                            <BarChart data={chartData}>
-                                <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                                <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                        ) : (
-                            <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
-                                <BarChart2 className="size-12 mb-4 opacity-50" />
-                                <p>No sentiment data yet.</p>
-                                <p className="text-sm">Start a conversation to see your analysis.</p>
-                            </div>
-                        )}
-                    </div>
-                )}
+            );
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-center justify-center w-full min-h-screen bg-background text-foreground p-4">
+        <audio ref={audioRef} />
+        <Card className="w-full max-w-2xl shadow-2xl rounded-2xl overflow-hidden bg-card">
+            <CardHeader className="flex flex-row items-center justify-between border-b p-4">
+                <div className="text-left">
+                    <CardTitle className="text-2xl font-bold font-headline text-primary">Verity Voice</CardTitle>
+                    <CardDescription className="mt-1">Your Command-Driven AI Assistant</CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                     <Button variant="outline" size="sm" onClick={() => setView(v => v === 'chat' ? 'dashboard' : 'chat')}>
+                        <BarChart2 className="mr-2 h-4 w-4" />
+                        {view === 'dashboard' ? 'Chat' : 'Dashboard'}
+                    </Button>
+                     <Button variant="outline" size="sm" onClick={() => setView(v => v === 'links' ? 'chat' : 'links')}>
+                        <Link2 className="mr-2 h-4 w-4" />
+                        {view === 'links' ? 'Chat' : 'Links'}
+                    </Button>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="/voice-cloning">
+                        <Mic2 className="mr-2 h-4 w-4" /> Voice Cloning
+                      </Link>
+                    </Button>
+                </div>
+            </CardHeader>
+            <CardContent className="p-0">
+                {renderView()}
             </CardContent>
         </Card>
       <p className="text-xs text-muted-foreground mt-4">Powered by Genkit & Next.js</p>
