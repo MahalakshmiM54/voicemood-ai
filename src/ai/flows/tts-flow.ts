@@ -3,7 +3,7 @@
 /**
  * @fileOverview A flow for generating speech from text using a cloned voice.
  *
- * - generateSpeechFlow - A function that handles the text-to-speech generation process.
+ * - generateSpeech - A function that handles the text-to-speech generation process.
  * - GenerateSpeechInput - The input type for the generateSpeechFlow function.
  * - GenerateSpeechOutput - The return type for the generateSpeechFlow function.
  */
@@ -61,7 +61,7 @@ const fakeTtsService = async (input: GenerateSpeechInput) => {
     return `data:audio/wav;base64,${wavBase64}`;
 }
 
-export const generateSpeechFlow = ai.defineFlow(
+const generateSpeechFlow = ai.defineFlow(
   {
     name: 'generateSpeechFlow',
     inputSchema: GenerateSpeechInputSchema,
@@ -113,3 +113,7 @@ export const generateSpeechFlow = ai.defineFlow(
     };
   }
 );
+
+export async function generateSpeech(input: GenerateSpeechInput): Promise<GenerateSpeechOutput> {
+    return generateSpeechFlow(input);
+}

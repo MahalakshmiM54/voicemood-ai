@@ -1,7 +1,7 @@
 // src/app/verbal-twin-studio/actions.ts
 'use server';
 
-import { generateSpeechFlow, GenerateSpeechInput } from "@/ai/flows/tts-flow";
+import { generateSpeech as generateSpeechFlow, GenerateSpeechInput } from "@/ai/flows/tts-flow";
 
 export async function generateSpeech(input: GenerateSpeechInput): Promise<{ audioUrl?: string, error?: string }> {
   try {
