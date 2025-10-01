@@ -13,10 +13,6 @@ import {googleAI} from '@genkit-ai/google-genai';
 
 const GenerateImageInputSchema = z.object({
   prompt: z.string().describe('The text prompt to generate an image from.'),
-  style: z.string().optional().describe('The style of the generated image.'),
-  aspectRatio: z.enum(["1:1", "16:9", "9:16"]).optional().describe('The aspect ratio of the generated image.'),
-  negativePrompt: z.string().optional().describe('Things to exclude from the image.'),
-  numberOfImages: z.number().min(1).max(4).optional().describe('The number of images to generate.'),
 });
 export type GenerateImageInput = z.infer<typeof GenerateImageInputSchema>;
 
@@ -39,46 +35,25 @@ const generateImageFlow = ai.defineFlow(
     outputSchema: GenerateImageOutputSchema,
   },
   async (input) => {
-    let fullPrompt = input.prompt;
-    if (input.style) {
-      fullPrompt += `, in the style of ${input.style}`;
-    }
+    try {
+        const { media } = await ai.generate({
+            model: googleAI.model('imagen-4.0-fast-generate-001'),
+            prompt: input.prompt,
+        });
 
-    const numImages = input.numberOfImages || 1;
-    const generatedImages: { url: string; prompt: string }[] = [];
-
-    for (let i = 0; i < numImages; i++) {
-        try {
-            const { media } = await ai.generate({
-                model: googleAI.model('imagen-4.0-fast-generate-001'),
-                prompt: fullPrompt,
-                config: {
-                    negativePrompt: input.negativePrompt,
-                    aspectRatio: input.aspectRatio,
-                }
-            });
-    
-            if (media) {
-                generatedImages.push({
-                    url: media.url,
-                    prompt: input.prompt, // Return original user prompt
-                });
-            } else {
-                console.warn(`Image generation call ${i+1} returned no media for prompt: ${fullPrompt}`);
-            }
-        } catch (error) {
-            console.error(`Error during image generation for image ${i+1}:`, error);
-            // If one image fails, we can decide to either continue or fail the whole flow.
-            // For now, we'll log the error and continue, so the user might still get some images.
+        if (media) {
+            return {
+              images: [{
+                  url: media.url,
+                  prompt: input.prompt,
+              }],
+            };
+        } else {
+            throw new Error('Image generation call returned no media.');
         }
+    } catch (error) {
+        console.error('Error during image generation:', error);
+        throw new Error('Image generation failed. Please check the logs for details.');
     }
-    
-    if (generatedImages.length === 0) {
-      throw new Error('Image generation failed for all requested images. Please check the logs for details.');
-    }
-
-    return {
-      images: generatedImages,
-    };
   }
 );

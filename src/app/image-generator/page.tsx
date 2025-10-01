@@ -13,22 +13,6 @@ import {
 } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { Label } from '@/components/ui/label';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { generateImage } from './actions';
 import {
@@ -40,10 +24,6 @@ import {
   Wand2,
   X,
   Sparkles,
-  Palette,
-  Crop,
-  Minus,
-  Plus
 } from 'lucide-react';
 
 type GeneratedImage = {
@@ -55,10 +35,6 @@ type GeneratedImage = {
 
 export default function VisualCanvasPage() {
   const [prompt, setPrompt] = useState('');
-  const [negativePrompt, setNegativePrompt] = useState('');
-  const [style, setStyle] = useState('Photorealistic');
-  const [aspectRatio, setAspectRatio] = useState('1:1');
-  const [numberOfImages, setNumberOfImages] = useState(1);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<GeneratedImage[]>([]);
   const [activeImage, setActiveImage] = useState<GeneratedImage | null>(null);
@@ -76,10 +52,6 @@ export default function VisualCanvasPage() {
     try {
       const result = await generateImage({
         prompt,
-        negativePrompt,
-        style,
-        aspectRatio,
-        numberOfImages,
       });
 
       if (result.error) {
@@ -101,7 +73,7 @@ export default function VisualCanvasPage() {
       toast({
         variant: 'destructive',
         title: 'Image generation failed',
-        description: `Please refine your prompt or try again.`,
+        description: `Please try again. If the problem persists, contact support.`,
       });
     } finally {
       setIsGenerating(false);
@@ -138,7 +110,7 @@ export default function VisualCanvasPage() {
           <Card>
             <CardHeader>
               <CardTitle>Prompt-to-Image Generator</CardTitle>
-              <CardDescription>Describe the image you want to create in detail.</CardDescription>
+              <CardDescription>Describe the image you want to create.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="relative">
@@ -185,57 +157,6 @@ export default function VisualCanvasPage() {
             </CardFooter>
           </Card>
 
-          <Accordion type="single" collapsible>
-            <AccordionItem value="customization-panel">
-              <AccordionTrigger>Image Customization & Control Panel</AccordionTrigger>
-              <AccordionContent className="space-y-6 pt-4">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="grid gap-2">
-                    <Label htmlFor="style" className="flex items-center gap-2"><Palette/>Image Style</Label>
-                    <Select value={style} onValueChange={setStyle}>
-                      <SelectTrigger id="style">
-                        <SelectValue placeholder="Select a style" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Photorealistic">Photorealistic</SelectItem>
-                        <SelectItem value="Digital Art">Digital Art</SelectItem>
-                        <SelectItem value="Fantasy">Fantasy</SelectItem>
-                        <SelectItem value="Abstract">Abstract</SelectItem>
-                        <SelectItem value="Anime">Anime</SelectItem>
-                        <SelectItem value="Watercolor">Watercolor</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="aspect-ratio" className="flex items-center gap-2"><Crop/>Aspect Ratio</Label>
-                     <Select value={aspectRatio} onValueChange={setAspectRatio}>
-                      <SelectTrigger id="aspect-ratio">
-                        <SelectValue placeholder="Select aspect ratio" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="1:1">1:1 (Square)</SelectItem>
-                        <SelectItem value="16:9">16:9 (Landscape)</SelectItem>
-                        <SelectItem value="9:16">9:16 (Portrait)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                 <div className="grid gap-2">
-                    <Label htmlFor="negative-prompt">Things to Exclude</Label>
-                    <Input id="negative-prompt" placeholder="e.g., 'blurry, text, ugly, watermark'" value={negativePrompt} onChange={e => setNegativePrompt(e.target.value)} />
-                </div>
-                <div className="grid gap-2">
-                    <Label>Number of Images: {numberOfImages}</Label>
-                    <div className="flex items-center gap-4">
-                       <Button size="icon" variant="outline" onClick={() => setNumberOfImages(n => Math.max(1, n-1))}><Minus/></Button>
-                       <Slider min={1} max={4} step={1} value={[numberOfImages]} onValueChange={([val]) => setNumberOfImages(val)} />
-                       <Button size="icon" variant="outline" onClick={() => setNumberOfImages(n => Math.min(4, n+1))}><Plus/></Button>
-                    </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-          
           <Card>
             <CardHeader>
                 <CardTitle>Output & Image Management</CardTitle>
@@ -265,7 +186,6 @@ export default function VisualCanvasPage() {
                         <a href={activeImage.url} download={`${activeImage.prompt.slice(0,20)}.png`}><Download className="mr-2"/>Download</a>
                       </Button>
                       <Button variant="outline"><Share2 className="mr-2"/>Share</Button>
-                      <Button variant="outline">Enhance Resolution</Button>
                       <Button variant="outline" onClick={() => handleDeleteImage(activeImage.id)}><Trash2 className="mr-2"/>Delete</Button>
                   </div>
                 )}
