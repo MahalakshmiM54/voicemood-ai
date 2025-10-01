@@ -29,6 +29,12 @@ const externalLinks = [
     { name: 'Spotify', url: 'https://www.spotify.com', description: 'Digital music service.' },
     { name: 'Instagram', url: 'https://www.instagram.com', description: 'Photo and video sharing.' },
     { name: 'Twitter (X)', url: 'https://www.twitter.com', description: 'Social media and news.' },
+    { name: 'Amazon', url: 'https://www.amazon.com', description: 'E-commerce and cloud computing.' },
+    { name: 'Facebook', url: 'https://www.facebook.com', description: 'Social networking service.' },
+    { name: 'Reddit', url: 'https://www.reddit.com', description: 'Community and discussion forums.' },
+    { name: 'Wikipedia', url: 'https://www.wikipedia.org', description: 'The free encyclopedia.' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com', description: 'Professional networking.' },
+    { name: 'GitHub', url: 'https://www.github.com', description: 'Code hosting and collaboration.' },
 ];
 
 export function VoiceMoodAI() {
@@ -242,7 +248,7 @@ export function VoiceMoodAI() {
                     {messages.length === 0 && (
                         <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground pt-12">
                             <Bot className="size-12 mb-4 opacity-50" />
-                            <p>I am Verity, your personal command assistant. <br/> Press the microphone or type a command to begin.</p>
+                            <p>I am VoiceMood AI, your personal command assistant. <br/> Press the microphone or type a command to begin.</p>
                         </div>
                     )}
                     {messages.map((msg, index) => (
