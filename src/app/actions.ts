@@ -1,7 +1,8 @@
 
 'use server';
 
-import { commandBot, CommandBotOutput } from '@/ai/flows/command-flow';
+import { commandBot } from '@/ai/flows/command-flow';
+import type { CommandBotOutput } from '@/ai/flows/command-flow.types';
 import { generateSpeech as generateSpeechFlow, GenerateSpeechInput } from "@/ai/flows/tts-flow";
 
 export type Message = {

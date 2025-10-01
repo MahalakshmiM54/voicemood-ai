@@ -5,24 +5,15 @@
  * @fileOverview A command-driven chatbot that understands user queries and special triggers.
  *
  * - commandBot - A function that processes user input and returns a structured command or a text reply.
- * - CommandBotInput - The input type for the commandBot function.
- * - CommandBotOutput - The return type for the commandBot function.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-
-export const CommandBotInputSchema = z.object({
-  query: z.string().describe('The user\'s query or command.'),
-});
-export type CommandBotInput = z.infer<typeof CommandBotInputSchema>;
-
-export const CommandBotOutputSchema = z.object({
-  action: z.enum(['open_url', 'text']).describe('The action to perform.'),
-  url: z.string().optional().describe('The URL to open, if action is "open_url".'),
-  reply: z.string().optional().describe('The text reply, if action is "text".'),
-});
-export type CommandBotOutput = z.infer<typeof CommandBotOutputSchema>;
+import {
+  CommandBotInputSchema,
+  CommandBotOutputSchema,
+  type CommandBotInput,
+  type CommandBotOutput,
+} from './command-flow.types';
 
 export async function commandBot(input: CommandBotInput): Promise<CommandBotOutput> {
   return commandBotFlow(input);
